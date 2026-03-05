@@ -29,24 +29,22 @@ Choose the setup that matches your environment:
 
 ## Setup for Claude Code (CLI)
 
-**Option A: One-line setup (recommended)**
+**Option A: Using uvx (no install needed, requires [uv](https://docs.astral.sh/uv/getting-started/installation/))**
 
 ```bash
-claude mcp add --transport stdio \
-  --env VERBATIM_API_KEY=vbm_your_key_here \
-  verbatim -- uvx verbatim-mcp
+claude mcp add verbatim --transport stdio \
+  -e VERBATIM_API_KEY=vb_your_key_here \
+  -- uvx verbatim-mcp
 ```
 
-This uses `uvx` to run the server without installing anything.
-
-**Option B: Install globally first**
+**Option B: Using pip (works everywhere)**
 
 ```bash
 pip install verbatim-mcp
 
-claude mcp add --transport stdio \
-  --env VERBATIM_API_KEY=vbm_your_key_here \
-  verbatim -- verbatim-mcp
+claude mcp add verbatim --transport stdio \
+  -e VERBATIM_API_KEY=vb_your_key_here \
+  -- verbatim-mcp
 ```
 
 **Option C: Config file**
@@ -58,10 +56,10 @@ Add to `~/.claude.json` or your project's `.mcp.json`:
   "mcpServers": {
     "verbatim": {
       "type": "stdio",
-      "command": "uvx",
-      "args": ["verbatim-mcp"],
+      "command": "verbatim-mcp",
+      "args": [],
       "env": {
-        "VERBATIM_API_KEY": "vbm_your_key_here"
+        "VERBATIM_API_KEY": "vb_your_key_here"
       }
     }
   }
@@ -86,7 +84,7 @@ Edit your Claude Desktop config file:
       "command": "uvx",
       "args": ["verbatim-mcp"],
       "env": {
-        "VERBATIM_API_KEY": "vbm_your_key_here"
+        "VERBATIM_API_KEY": "vb_your_key_here"
       }
     }
   }
@@ -103,7 +101,7 @@ Restart Claude Desktop. You should see "verbatim" in the tools menu (hammer icon
 
 ```bash
 codex mcp add verbatim \
-  --env VERBATIM_API_KEY=vbm_your_key_here \
+  -e VERBATIM_API_KEY=vb_your_key_here \
   -- uvx verbatim-mcp
 ```
 
@@ -117,7 +115,7 @@ command = "uvx"
 args = ["verbatim-mcp"]
 
 [mcp_servers.verbatim.env]
-VERBATIM_API_KEY = "vbm_your_key_here"
+VERBATIM_API_KEY = "vb_your_key_here"
 ```
 
 Then restart Codex or run `/mcp` to verify.
@@ -135,7 +133,7 @@ For **Cursor** or **Continue.dev** extension, add to your config:
       "command": "uvx",
       "args": ["verbatim-mcp"],
       "env": {
-        "VERBATIM_API_KEY": "vbm_your_key_here"
+        "VERBATIM_API_KEY": "vb_your_key_here"
       }
     }
   }
@@ -196,8 +194,12 @@ Once configured, try these with Claude:
 
 ## Troubleshooting
 
+**"Failed to reconnect to verbatim"**
+- If using `uvx`, make sure [uv](https://docs.astral.sh/uv/getting-started/installation/) is installed: `curl -LsSf https://astral.sh/uv/install.sh | sh`
+- Alternatively, use pip instead: `pip install verbatim-mcp` and replace `uvx verbatim-mcp` with just `verbatim-mcp` in your config
+
 **"VERBATIM_API_KEY environment variable is required"**
-- Make sure you added the `env` block with your API key
+- Make sure you added the `-e` flag or `env` block with your API key
 
 **Server not showing in `/mcp`**
 - Restart Claude Code: `claude` (exit and reopen)
