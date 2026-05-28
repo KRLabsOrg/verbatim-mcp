@@ -167,7 +167,7 @@ Every collection-aware tool accepts an optional `collection_ids: list[str]` para
 | `get_collection` | Get metadata for a single collection |
 | `query_rag` | Ask a research question, get an answer with citations |
 | `verbatim_transform` | Turn any question + context into a verbatim cited answer (no collection) |
-| `search_papers` | Search papers by keywords and filters |
+| `search_papers` | Search papers by keywords and filters. Pass `include_chunks=true` to also get the matched chunks per paper (no LLM, no quota) |
 | `get_paper` | Get metadata for a specific paper |
 | `get_paper_content` | Get full text of a paper |
 | `get_citation` | Get BibTeX citation |

@@ -108,10 +108,13 @@ class VerbatimClient:
         year: Optional[int] = None,
         limit: int = 10,
         collection_ids: Optional[list[str]] = None,
+        include_chunks: bool = False,
     ) -> Any:
         params: dict[str, Any] = {"query": query, "limit": limit}
         if year is not None:
             params["year"] = year
+        if include_chunks:
+            params["include_chunks"] = "true"
         params = self._with_collection_ids(params, collection_ids)
         return await self._get("/api/v1/papers/search", params=params)
 

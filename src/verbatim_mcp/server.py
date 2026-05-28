@@ -36,6 +36,7 @@ async def search_papers(
     year: int | None = None,
     limit: int = 10,
     collection_ids: list[str] | None = None,
+    include_chunks: bool = False,
 ):
     """Search papers by query (and optional year).
 
@@ -45,9 +46,17 @@ async def search_papers(
         limit: Maximum results to return.
         collection_ids: Collections to search. Defaults to ['anthology']. Pass multiple
             for cross-collection searches (when other collections are available).
+        include_chunks: When True, each result includes the retrieved chunks that
+            contributed to its match in `matched_chunks` (list of {text, score}).
+            Useful for feeding evidence directly into a local extractor or
+            downstream summarizer. Free — no LLM, no quota cost.
     """
     return await client.search_papers(
-        query=query, year=year, limit=limit, collection_ids=collection_ids
+        query=query,
+        year=year,
+        limit=limit,
+        collection_ids=collection_ids,
+        include_chunks=include_chunks,
     )
 
 
