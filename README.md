@@ -1,14 +1,15 @@
 # Verbatim MCP Server
 
-An MCP (Model Context Protocol) server for querying academic papers through [Verbatim](https://verbatim.krlabs.eu) - a RAG system that provides verbatim, cited answers from research papers.
+An MCP (Model Context Protocol) server for [Verbatim](https://verbatim.krlabs.eu) — a platform of specialized document collections that returns verbatim, cited answers. ACL Anthology is the default collection; pass `collection_ids=[...]` to scope to a different collection or query multiple.
 
 ## Features
 
 - **Search papers** by keywords, authors, venues, and years
-- **Ask research questions** and get answers with citations
+- **Ask research questions** and get answers with verbatim citations
 - **Get paper metadata** and full content
 - **Export citations** in BibTeX format
-- **Browse** authors, venues, and years in the corpus
+- **Browse** collections, authors, venues, and years
+- **Collection-aware** — all tools accept an optional `collection_ids` list (default `["anthology"]`)
 
 ---
 
@@ -18,7 +19,7 @@ An MCP (Model Context Protocol) server for querying academic papers through [Ver
 
 1. Go to [verbatim.krlabs.eu](https://verbatim.krlabs.eu)
 2. Sign up / Log in
-3. Navigate to **Usage** → **API Keys**
+3. Navigate to **API Keys**
 4. Create a new API key and copy it
 
 ### Step 2: Set up the MCP server
@@ -158,10 +159,14 @@ Try asking Claude:
 
 ## Available Tools
 
+Every collection-aware tool accepts an optional `collection_ids: list[str]` parameter (default `["anthology"]`). `verbatim_transform` is collection-agnostic — you supply the context.
+
 | Tool | Description |
 |------|-------------|
+| `list_collections` | List collections available to your API key |
+| `get_collection` | Get metadata for a single collection |
 | `query_rag` | Ask a research question, get an answer with citations |
-| `verbatim_transform` | Turn any question + context into a verbatim cited answer |
+| `verbatim_transform` | Turn any question + context into a verbatim cited answer (no collection) |
 | `search_papers` | Search papers by keywords and filters |
 | `get_paper` | Get metadata for a specific paper |
 | `get_paper_content` | Get full text of a paper |
@@ -207,11 +212,11 @@ Once configured, try these with Claude:
 
 **"API error (401): Unauthorized"**
 - Your API key is invalid or expired
-- Generate a new one at [verbatim.krlabs.eu/usage](https://verbatim.krlabs.eu/usage)
+- Generate a new one at [verbatim.krlabs.eu/api-keys](https://verbatim.krlabs.eu/api-keys)
 
 **"API error (429): Rate limit"**
 - You've exceeded your query limit
-- Check usage at [verbatim.krlabs.eu/usage](https://verbatim.krlabs.eu/usage)
+- Check usage at [verbatim.krlabs.eu/api-keys](https://verbatim.krlabs.eu/api-keys)
 
 ---
 
