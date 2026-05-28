@@ -6,14 +6,14 @@ import httpx
 
 DEFAULT_TIMEOUT = 30.0
 RAG_TIMEOUT = 120.0
-DEFAULT_CATALOG_ID = "anthology"
+DEFAULT_COLLECTION_ID = "anthology"
 
 
 class VerbatimClient:
     """HTTP client for the Verbatim API.
 
     Routes are versioned under /api/v1. Every action endpoint accepts an
-    optional `catalog_ids` list — omit it to default to the ACL Anthology.
+    optional `collection_ids` list — omit it to default to the ACL Anthology.
     Repeat the param on GETs (httpx serializes a list value as repeated
     query params) or pass a JSON list on POSTs.
     """
@@ -43,21 +43,21 @@ class VerbatimClient:
         return {"Authorization": f"Bearer {self.api_key}"}
 
     @staticmethod
-    def _with_catalog_ids(
-        params: dict, catalog_ids: Optional[list[str]]
+    def _with_collection_ids(
+        params: dict, collection_ids: Optional[list[str]]
     ) -> dict:
-        """Attach catalog_ids to a GET param dict (httpx accepts list values).
+        """Attach collection_ids to a GET param dict (httpx accepts list values).
 
-        Omits the key entirely when catalog_ids is None so the server's
+        Omits the key entirely when collection_ids is None so the server's
         default ([anthology]) kicks in.
         """
-        if catalog_ids is None:
+        if collection_ids is None:
             return params
-        cleaned = [cid for cid in catalog_ids if cid]
+        cleaned = [cid for cid in collection_ids if cid]
         if not cleaned:
             return params
         params = dict(params)
-        params["catalog_ids"] = cleaned
+        params["collection_ids"] = cleaned
         return params
 
     async def _get(self, path: str, params: Optional[dict] = None) -> Any:
@@ -90,15 +90,15 @@ class VerbatimClient:
                 raise RuntimeError(f"API error ({res.status_code}): {detail}")
             return res.json()
 
-    # ---------------------------------------------------------------- catalog metadata
+    # ---------------------------------------------------------------- collection metadata
 
-    async def list_catalogs(self) -> Any:
-        """List catalogs the API key can access."""
-        return await self._get("/api/v1/catalogs")
+    async def list_collections(self) -> Any:
+        """List collections the API key can access."""
+        return await self._get("/api/v1/collections")
 
-    async def get_catalog(self, catalog_id: str) -> Any:
-        """Get metadata for a single catalog."""
-        return await self._get(f"/api/v1/catalogs/{catalog_id}")
+    async def get_collection(self, collection_id: str) -> Any:
+        """Get metadata for a single collection."""
+        return await self._get(f"/api/v1/collections/{collection_id}")
 
     # ---------------------------------------------------------------- papers
 
@@ -107,28 +107,28 @@ class VerbatimClient:
         query: str,
         year: Optional[int] = None,
         limit: int = 10,
-        catalog_ids: Optional[list[str]] = None,
+        collection_ids: Optional[list[str]] = None,
     ) -> Any:
         params: dict[str, Any] = {"query": query, "limit": limit}
         if year is not None:
             params["year"] = year
-        params = self._with_catalog_ids(params, catalog_ids)
+        params = self._with_collection_ids(params, collection_ids)
         return await self._get("/api/v1/papers/search", params=params)
 
     async def get_paper(
         self,
         paper_id: str,
-        catalog_ids: Optional[list[str]] = None,
+        collection_ids: Optional[list[str]] = None,
     ) -> Any:
-        params = self._with_catalog_ids({}, catalog_ids)
+        params = self._with_collection_ids({}, collection_ids)
         return await self._get(f"/api/v1/papers/{paper_id}", params=params or None)
 
     async def get_bibtex(
         self,
         paper_id: str,
-        catalog_ids: Optional[list[str]] = None,
+        collection_ids: Optional[list[str]] = None,
     ) -> Any:
-        params = self._with_catalog_ids({}, catalog_ids)
+        params = self._with_collection_ids({}, collection_ids)
         return await self._get(
             f"/api/v1/papers/{paper_id}/bibtex", params=params or None
         )
@@ -136,9 +136,9 @@ class VerbatimClient:
     async def get_paper_content(
         self,
         paper_id: str,
-        catalog_ids: Optional[list[str]] = None,
+        collection_ids: Optional[list[str]] = None,
     ) -> Any:
-        params = self._with_catalog_ids({}, catalog_ids)
+        params = self._with_collection_ids({}, collection_ids)
         return await self._get(
             f"/api/v1/papers/{paper_id}/content", params=params or None
         )
@@ -150,12 +150,12 @@ class VerbatimClient:
         field: str,
         query: Optional[str] = None,
         limit: int = 20,
-        catalog_ids: Optional[list[str]] = None,
+        collection_ids: Optional[list[str]] = None,
     ) -> Any:
         params: dict[str, Any] = {"field": field, "limit": limit}
         if query:
             params["q"] = query
-        params = self._with_catalog_ids(params, catalog_ids)
+        params = self._with_collection_ids(params, collection_ids)
         return await self._get("/api/v1/facets", params=params)
 
     # ---------------------------------------------------------------- RAG / transform
@@ -165,14 +165,14 @@ class VerbatimClient:
         question: str,
         filter: Optional[str] = None,
         hybrid_weights: Optional[dict[str, float]] = None,
-        catalog_ids: Optional[list[str]] = None,
+        collection_ids: Optional[list[str]] = None,
     ) -> Any:
         payload: dict[str, Any] = {"question": question}
         if filter:
             payload["filter"] = filter
         payload["hybrid_weights"] = hybrid_weights or {"full_text": 0.5, "dense": 0.5}
-        if catalog_ids:
-            payload["catalog_ids"] = [cid for cid in catalog_ids if cid]
+        if collection_ids:
+            payload["collection_ids"] = [cid for cid in collection_ids if cid]
         return await self._post("/api/v1/query", payload, timeout=RAG_TIMEOUT)
 
     async def verbatim_transform(
@@ -180,7 +180,7 @@ class VerbatimClient:
         question: str,
         context: list[dict],
     ) -> Any:
-        """Catalog-agnostic: turn supplied context into a verbatim cited answer."""
+        """Collection-agnostic: turn supplied context into a verbatim cited answer."""
         payload: dict[str, Any] = {"question": question, "context": context}
         return await self._post(
             "/api/v1/transform/verbatim", payload, timeout=RAG_TIMEOUT

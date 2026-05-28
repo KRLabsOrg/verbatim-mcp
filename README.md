@@ -1,6 +1,6 @@
 # Verbatim MCP Server
 
-An MCP (Model Context Protocol) server for [Verbatim](https://verbatim.krlabs.eu) — a platform of specialized document catalogs that returns verbatim, cited answers. ACL Anthology is the default catalog; pass `catalog_ids=[...]` to scope to a different catalog or query multiple.
+An MCP (Model Context Protocol) server for [Verbatim](https://verbatim.krlabs.eu) — a platform of specialized document collections that returns verbatim, cited answers. ACL Anthology is the default collection; pass `collection_ids=[...]` to scope to a different collection or query multiple.
 
 ## Features
 
@@ -8,8 +8,8 @@ An MCP (Model Context Protocol) server for [Verbatim](https://verbatim.krlabs.eu
 - **Ask research questions** and get answers with verbatim citations
 - **Get paper metadata** and full content
 - **Export citations** in BibTeX format
-- **Browse** catalogs, authors, venues, and years
-- **Catalog-aware** — all tools accept an optional `catalog_ids` list (default `["anthology"]`)
+- **Browse** collections, authors, venues, and years
+- **Collection-aware** — all tools accept an optional `collection_ids` list (default `["anthology"]`)
 
 ---
 
@@ -159,14 +159,14 @@ Try asking Claude:
 
 ## Available Tools
 
-Every catalog-aware tool accepts an optional `catalog_ids: list[str]` parameter (default `["anthology"]`). `verbatim_transform` is catalog-agnostic — you supply the context.
+Every collection-aware tool accepts an optional `collection_ids: list[str]` parameter (default `["anthology"]`). `verbatim_transform` is collection-agnostic — you supply the context.
 
 | Tool | Description |
 |------|-------------|
-| `list_catalogs` | List catalogs available to your API key |
-| `get_catalog` | Get metadata for a single catalog |
+| `list_collections` | List collections available to your API key |
+| `get_collection` | Get metadata for a single collection |
 | `query_rag` | Ask a research question, get an answer with citations |
-| `verbatim_transform` | Turn any question + context into a verbatim cited answer (no catalog) |
+| `verbatim_transform` | Turn any question + context into a verbatim cited answer (no collection) |
 | `search_papers` | Search papers by keywords and filters |
 | `get_paper` | Get metadata for a specific paper |
 | `get_paper_content` | Get full text of a paper |
