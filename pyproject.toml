@@ -4,8 +4,8 @@ build-backend = "hatchling.build"
 
 [project]
 name = "verbatim-mcp"
-version = "0.1.0"
-description = "MCP server for querying academic papers via Verbatim RAG"
+version = "0.2.0"
+description = "MCP server for the Verbatim platform — catalog-aware paper search and RAG"
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.10"
